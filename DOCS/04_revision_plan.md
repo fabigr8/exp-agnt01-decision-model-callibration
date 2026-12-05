@@ -1,6 +1,6 @@
 # Revision plan: fixing the pre-freeze review findings
 
-Status: v0.2, 13 Nov 2026. Steps 1 and 2 done (step 2: skeleton, tests passing, task B splits reproducible); next: step 3. Turns the review of `01`-`03` into concrete changes. Item numbers (1.1, 2.3, ...) refer to that review.
+Status: v0.3, 2 Dec 2026. Steps 1 and 2 done (step 2: skeleton, tests passing, task A and task B splits reproducible; RAGTruth cleared by DPO and Legal, commit pinned 15 Nov 2026); next: step 3. Turns the review of `01`-`03` into concrete changes. Item numbers (1.1, 2.3, ...) refer to that review.
 
 ## Decisions taken (13 Nov 2026)
 
@@ -146,5 +146,5 @@ Co-author review, then git tag (user commits), then OSF upload (user). Write the
 1. Baseline endpoint (`base_url`, model name, environment variable name for the key), and whether it is self-hosted (recommended) or a hosted API.
 2. Co-author confirmation of the proposed primary tests (table in 1a) and, after step 4, of the SESOIs.
 3. d1-2B model card findings and Phase 0 runs.
-4. Early contact with the DPO/Legal about dataset licences and user-generated text.
+4. ~~Early contact with the DPO/Legal about dataset licences and user-generated text.~~ Done: RAGTruth cleared (`configs/data.yaml`, `approved: true`).
 5. OSF upload at the freeze, after reviewing the content.

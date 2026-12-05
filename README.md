@@ -11,7 +11,7 @@ Requires [uv](https://docs.astral.sh/uv/). All commands run from the repository 
 make setup     # create the environment from uv.lock
 make test      # unit tests (no network, no GPU)
 make data-b    # task B (MASSIVE): download pinned archive, verify sha256, build splits
-make data-a    # task A (RAGTruth): blocked until cleared by DPO and Legal (configs/data.yaml)
+make data-a    # task A (RAGTruth): download pinned commit, verify sha256, build splits
 make pilot CONFIG=configs/run.yaml   # run one model over the condition grid
 ```
 

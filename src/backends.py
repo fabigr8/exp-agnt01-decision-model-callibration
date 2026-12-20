@@ -79,4 +79,9 @@ class D1Backend:
                                   "torch.use_deterministic_algorithms(True) and CUBLAS_WORKSPACE_CONFIG=:4096:8.")
 
 
-BACKENDS = {"openai_compat": OpenAICompatBackend, "d1": D1Backend}
+def _systemone(cfg):
+    from backends_systemone import SystemOneBackend  # imported lazily: stdlib only, but keeps this module light
+    return SystemOneBackend(cfg)
+
+
+BACKENDS = {"openai_compat": OpenAICompatBackend, "d1": D1Backend, "systemone": _systemone}

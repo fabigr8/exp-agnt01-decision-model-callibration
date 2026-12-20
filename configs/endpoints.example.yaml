@@ -4,3 +4,19 @@ model: TBD                           # served model name; pin its revision on th
 api_key_env: BASELINE_API_KEY        # name of the environment variable that holds the key
 top_logprobs: 20                     # task B needs >= number of options
 timeout_s: 60
+
+# --- System One endpoints (backend: systemone in the run config) -------------------------------------
+# Same keys for every provider; only url / model / key differ. One section per model in your private
+# configs/endpoints.yaml. Verify choice-question support and the probability keys in Phase 0 first.
+#
+# url: http://localhost:8080/v1/systemone                       # self-hosted Kev / Strands / d3 server
+# url: https://inference.baseten.co/v1/systemone                # Bison-1 on Baseten (api_key_env: BASETEN_API_KEY)
+# url: https://api.cloudflare.com/client/v4/accounts/<ACCOUNT>/ai/run/@cf/cloudflare/clef-2   # Clef 2
+# model: TBD                  # pin the served model string; it is stored per call in results/raw
+# api_key_env: SYSTEMONE_API_KEY
+# timeout_s: 60
+# max_retries: 6              # retries on 429/5xx/network errors with exponential backoff
+# backoff_s: 1.0
+# rate_per_min: 1200          # client-side cap (Jev limit); omit for self-hosted servers
+# workers: 1                  # parallel requests; keep 1 until determinism is checked
+# extra_body: {}              # merged into the request body (e.g. a temperature switch, if the server has one)

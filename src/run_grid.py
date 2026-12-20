@@ -48,9 +48,40 @@ def main():
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     batch_size = cfg.get("batch_size", 32)
 
-    rows, raw_rows = [], []
+    name = f"task_{task.lower()}_{split}"
+    out_dir = ROOT / "results" / "predictions" / model
+    pred_path = out_dir / f"{name}.jsonl"
+    raw_path = ROOT / "results" / "raw" / model / f"{name}.jsonl"
+    for path in (pred_path, raw_path):
+        path.parent.mkdir(parents=True, exist_ok=True)
+
+    # Resume: with `resume: true` a condition (paraphrase, order) that already has a row for every item is skipped.
+    # Predictions and raw outputs are appended after every batch, so a crash loses at most one batch.
+    done = set()
+    if cfg.get("resume") and pred_path.exists():
+        seen = {}
+        for r in read_jsonl(pred_path):
+            seen.setdefault((r["paraphrase_id"], r["order_id"]), set()).add(r["item_id"])
+        wanted = {it["item_id"] for it in items}
+        done = {k for k, v in seen.items() if wanted <= v}
+        # drop rows of unfinished conditions so they are redone from scratch (no duplicates)
+        for path in (pred_path, raw_path):
+            kept = [r for r in read_jsonl(path) if (r["paraphrase_id"], r["order_id"]) in done]
+            write_jsonl(path, kept)
+    else:
+        pred_path.write_text("")
+        raw_path.write_text("")
+
+    def append(path, rows):
+        with open(path, "a") as f:
+            for row in rows:
+                f.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
+
     for p_id in p_ids:
         for o_id in o_ids:
+            if (p_id, o_id) in done:
+                print(f"{model} task {task} {split}: {p_id} {o_id} already done, skipped")
+                continue
             order = orders[o_id]
             shown = [options[i]["text"] for i in order]
             for start in range(0, len(items), batch_size):
@@ -60,6 +91,7 @@ def main():
                 t0 = time.perf_counter()
                 outputs = backend.predict(requests)
                 latency_ms = 1000 * (time.perf_counter() - t0) / len(batch)
+                rows, raw_rows = [], []
                 for it, out in zip(batch, outputs):
                     probs = to_original(out["probs"], order)
                     top, margin = top_and_margin(probs)
@@ -73,13 +105,11 @@ def main():
                         "run_id": run_id,
                     })
                     raw_rows.append({**key, "run_id": run_id, "raw": out.get("raw")})
+                append(pred_path, rows)
+                append(raw_path, raw_rows)
             print(f"{model} task {task} {split}: {p_id} {o_id} done ({len(items)} items)")
 
-    name = f"task_{task.lower()}_{split}"
-    out_dir = ROOT / "results" / "predictions" / model
-    write_jsonl(out_dir / f"{name}.jsonl", rows)
-    write_jsonl(ROOT / "results" / "raw" / model / f"{name}.jsonl", raw_rows)
-    meta = run_metadata({"run_id": run_id, "config": cfg, "n_items": len(items), "orders": orders})
+    meta = run_metadata({"run_id": run_id, "config": cfg, "n_items": len(items), "orders": orders, "resumed_conditions": sorted(map(list, done))})
     (out_dir / f"{name}.meta.json").write_text(json.dumps(meta, indent=2))
 
 

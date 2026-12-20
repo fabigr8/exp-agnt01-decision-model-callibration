@@ -1,0 +1,19 @@
+# Pilot config: Jev (System One endpoint) on Task B (dev split only)
+pilot: true
+model: jev
+backend: systemone
+endpoint: configs/endpoints.yaml
+api_key_env: SYSTEMONE_API_KEY
+workers: 16
+rate_per_min: 1200
+task: B
+split: dev
+subsample:
+  n: 1000
+  purpose: pilot_subsample
+paraphrases: null
+orders: null
+batch_size: 32
+resume: true
+tag: ""
+repeat_index: 0

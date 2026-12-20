@@ -215,7 +215,7 @@ Binary task A (and D). Costs: c_false_block (a negative blocked), c_miss (a posi
 
 | Date | Change | Reason | Affects |
 |---|---|---|---|
-| 2026-12-20 | Pilot on dev, P1-P5 drafts used for the pilot only; configs `configs/pilot/pilot_a_d1.yaml`, `pilot_a_d1_repeat.yaml`, `pilot_a_jev.yaml`, `pilot_a_jev_repeat.yaml`; task B (1,000 dev items): `pilot_b_d1.yaml`, `pilot_b_d1_repeat.yaml` | Pilot feasibility, noise floor, and transfer check before two-author paraphrase review and freeze | `prompts/task_{a,b}/paraphrases.yaml`, `configs/pilot/` |
+| 2026-12-20 | Pilot on dev, P1-P5 drafts used for the pilot only; configs `configs/pilot/pilot_a_d1.yaml`, `pilot_a_d1_repeat.yaml`, `pilot_a_jev.yaml`, `pilot_a_jev_repeat.yaml`; task B (1,000 dev items): `pilot_b_d1.yaml`, `pilot_b_d1_repeat.yaml`, `pilot_b_jev.yaml`, `pilot_b_jev_repeat.yaml` | Pilot feasibility, noise floor, and transfer check before two-author paraphrase review and freeze | `prompts/task_{a,b}/paraphrases.yaml`, `configs/pilot/` |
 
 ## 11. Schedule
 

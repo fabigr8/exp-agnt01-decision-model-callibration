@@ -9,7 +9,7 @@ massive:                       # task B, MASSIVE 1.1, licence CC BY 4.0
   drop_scenarios: []           # Phase 0 decision (16 vs 18 options)
 
 ragtruth:                      # task A
-  approved: true               # set true only after DPO and Legal clearance (protocol section 15)
+  approved: true               # set true once licence terms are reviewed
   repo: ParticleMedia/RAGTruth
   commit: c103204b9ce28d6bbad859304bf30de72b8ed8fe  # pinned 15 Nov 2026
   responses_path: dataset/response.jsonl

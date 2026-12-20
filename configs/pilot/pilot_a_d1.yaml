@@ -1,0 +1,16 @@
+# Pilot config: LiquidAI/d1-2B on Task A (dev split only)
+pilot: true
+model: d1-2b
+backend: d1
+revision: 8d1a2371d74692795ed438fef5c425f2978c80f0
+task: A
+split: dev
+subsample:
+  n: 300
+  purpose: pilot_subsample
+paraphrases: null
+orders: null
+batch_size: 16
+resume: true
+tag: ""
+repeat_index: 0

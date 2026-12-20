@@ -10,12 +10,29 @@ Outputs: results/predictions/<model>/task_<x>_<split>.jsonl  (long format, proto
 
 import argparse
 import json
+import random
 import time
 from datetime import datetime, timezone
 
 from backends import BACKENDS
 from common import ROOT, derive_seed, load_yaml, read_jsonl, run_metadata, write_jsonl
 from conditions import option_orders, to_original, top_and_margin
+
+
+def subsample_by_group(items, n, seed):
+    """Select whole group_ids in seeded order until at least n items are included."""
+    groups = {}
+    for it in items:
+        groups.setdefault(it["group_id"], []).append(it)
+    group_ids = sorted(groups)
+    random.Random(seed).shuffle(group_ids)
+    chosen, n_groups = [], 0
+    for gid in group_ids:
+        chosen.extend(groups[gid])
+        n_groups += 1
+        if len(chosen) >= n:
+            break
+    return chosen, n_groups
 
 
 def load_task(task):
@@ -32,6 +49,8 @@ def main():
     args = ap.parse_args()
     cfg = load_yaml(args.config)
     task, split, model = cfg["task"], cfg["split"], cfg["model"]
+    if cfg.get("pilot") and split != "dev":
+        raise SystemExit(f"pilot mode refuses split={split!r}; only 'dev' is permitted")
 
     paraphrases, options, template = load_task(task)
     option_ids = [o["id"] for o in options]
@@ -40,15 +59,26 @@ def main():
     o_ids = cfg.get("orders") or sorted(orders)
 
     items = read_jsonl(ROOT / "data" / f"task_{task.lower()}" / f"{split}.jsonl")
-    if cfg.get("limit"):
+    subsample_meta = {}
+    if cfg.get("subsample"):
+        sub = cfg["subsample"]
+        items, n_groups = subsample_by_group(items, sub["n"], derive_seed(task, sub["purpose"]))
+        subsample_meta = {"subsample_item_ids": [it["item_id"] for it in items], "subsample_n_groups": n_groups}
+    elif cfg.get("limit"):
         items = items[: cfg["limit"]]
 
-    backend_cfg = load_yaml(ROOT / cfg["endpoint"]) if cfg.get("endpoint") else cfg
+    backend_cfg = dict(load_yaml(ROOT / cfg["endpoint"])) if cfg.get("endpoint") else cfg
+    if cfg.get("endpoint"):
+        for k in ("workers", "rate_per_min", "api_key_env"):
+            if k in cfg:
+                backend_cfg[k] = cfg[k]
     backend = BACKENDS[cfg["backend"]](backend_cfg)
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     batch_size = cfg.get("batch_size", 32)
+    repeat_index = int(cfg.get("repeat_index", 0))
+    tag = cfg.get("tag") or ""
 
-    name = f"task_{task.lower()}_{split}"
+    name = f"task_{task.lower()}_{split}" + (f"_{tag}" if tag else "")
     out_dir = ROOT / "results" / "predictions" / model
     pred_path = out_dir / f"{name}.jsonl"
     raw_path = ROOT / "results" / "raw" / model / f"{name}.jsonl"
@@ -95,7 +125,8 @@ def main():
                 for it, out in zip(batch, outputs):
                     probs = to_original(out["probs"], order)
                     top, margin = top_and_margin(probs)
-                    key = {"item_id": it["item_id"], "paraphrase_id": p_id, "order_id": o_id}
+                    key = {"item_id": it["item_id"], "paraphrase_id": p_id, "order_id": o_id,
+                           "repeat_index": repeat_index}
                     rows.append({
                         **key, "model": model, "revision": cfg.get("revision"), "task": task, "split": split,
                         "group_id": it["group_id"], "option_order": order, "option_ids": option_ids,
@@ -109,7 +140,8 @@ def main():
                 append(raw_path, raw_rows)
             print(f"{model} task {task} {split}: {p_id} {o_id} done ({len(items)} items)")
 
-    meta = run_metadata({"run_id": run_id, "config": cfg, "n_items": len(items), "orders": orders, "resumed_conditions": sorted(map(list, done))})
+    meta = run_metadata({"run_id": run_id, "config": cfg, "n_items": len(items), "orders": orders,
+                         "resumed_conditions": sorted(map(list, done)), **subsample_meta})
     (out_dir / f"{name}.meta.json").write_text(json.dumps(meta, indent=2))
 
 

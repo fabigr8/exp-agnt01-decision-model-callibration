@@ -2,7 +2,7 @@
 CONFIG ?= configs/run.yaml
 PY = uv run --frozen python
 
-.PHONY: setup test data data-a data-b pilot grid analyze figures
+.PHONY: setup test data data-a data-b pilot pilot-analyze grid analyze figures
 
 setup:
 	uv sync --frozen --all-extras
@@ -20,6 +20,9 @@ data-a:
 
 pilot grid:
 	$(PY) src/run_grid.py --config $(CONFIG)
+
+pilot-analyze:
+	$(PY) src/pilot_analysis.py --model $(MODEL) --task $(TASK)
 
 analyze figures:
 	@echo "not implemented yet (plan steps 3-4); runs from stored predictions only" && exit 1

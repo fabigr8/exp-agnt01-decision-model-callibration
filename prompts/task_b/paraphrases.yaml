@@ -1,3 +1,9 @@
 # DRAFT (13 Nov 2026), proposed by Claude, to be reviewed and approved by the authors before any model run.
-# P0 = canonical question (protocol 4.5). P1-P5 are added later from LLM candidates, after two-author review.
+# PILOT DRAFTS (P1-P5): drafts pending two-author review before the freeze (protocol 4.5).
+# P0 = canonical question (protocol 4.5), unchanged.
 P0: "A user said the following. Which topic does the request belong to?"
+P1: "Please identify the subject category to which the user's statement corresponds."
+P2: "What topic does this user's message seem to be about?"
+P3: "Classify the user's utterance below according to its primary topic."
+P4: "To which topic should the following user request be assigned?"
+P5: "Read the user statement below and identify the topic that best describes the request."

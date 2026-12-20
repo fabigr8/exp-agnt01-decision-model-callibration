@@ -1,2 +1,9 @@
 # V1
+# PILOT DRAFTS (P1-P5): drafts pending two-author review before the freeze (protocol 4.5).
+# P0 is canonical and unchanged.
 P0: "Below are retrieved passages and a response that was written using them. Does the response contain any claim that is not supported by the passages?"
+P1: "Given the retrieved passages and the accompanying response, does the response include any statement that is not substantiated by those passages?"
+P2: "Here are some passages and a response based on them. Does the response say anything that the passages don't back up?"
+P3: "Compare the response against the retrieved passages below and determine whether the response makes any unsupported claim."
+P4: "Using the retrieved passages provided below, is any claim made in the response left unsupported by the source passages?"
+P5: "You are given a set of retrieved passages together with a generated response. Please assess whether the response introduces any factual claim that cannot be verified from the passages."

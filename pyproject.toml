@@ -8,10 +8,17 @@ dependencies = [
     "pyyaml",
     "openai",
     "truststore",
+    "scipy>=1.18.1",
+    "scikit-learn>=1.10.0",
 ]
 
 [project.optional-dependencies]
-hf = ["transformers"]   # tokenizer for the RAGTruth token cap; d1 backend dependencies added in Phase 0
+hf = [
+    "pillow>=13.0.0",
+    "torch>=2.16.0",
+    "torchvision>=0.29.2",
+    "transformers>=5.19",
+]   # tokenizer for the RAGTruth token cap; d1 backend dependencies added in Phase 0
 
 [dependency-groups]
 dev = ["pytest"]

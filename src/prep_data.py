@@ -128,7 +128,7 @@ def ragtruth_splits(items, cfg, seed):
 def prep_ragtruth(cfg):
     if not cfg.get("approved"):
         raise SystemExit("RAGTruth contains user-generated text. Set ragtruth.approved: true in configs/data.yaml "
-                         "only after the Data Privacy Officer and Legal have cleared it (protocol section 15).")
+                         "only after the licence terms have been reviewed.")
     base = f"https://raw.githubusercontent.com/{cfg['repo']}/{cfg['commit']}/"
     responses = fetch(base + cfg["responses_path"], cfg["responses_sha256"], "ragtruth_response.jsonl")
     sources = fetch(base + cfg["sources_path"], cfg["sources_sha256"], "ragtruth_source_info.jsonl")

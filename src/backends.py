@@ -72,11 +72,68 @@ class OpenAICompatBackend:
 
 
 class D1Backend:
-    """d1-2B, local. Input format and output interface are settled in Phase 0 (protocol section 3)."""
+    """LiquidAI/d1-2B local decision-model backend (Phase 0).
 
-    def __init__(self, cfg):
-        raise NotImplementedError("d1 backend: implement after reading the model card (Phase 0). Set "
-                                  "torch.use_deterministic_algorithms(True) and CUBLAS_WORKSPACE_CONFIG=:4096:8.")
+    Model card metadata (verified from HuggingFace LiquidAI/d1-2B):
+    - Revision hash: 8d1a2371d74692795ed438fef5c425f2978c80f0
+    - Dtype: torch.bfloat16 on CUDA/MPS, torch.float32 on CPU
+    - Tokenizer: LFM3-VL-2B tokenizer bundled with LiquidAI/d1-2B (vocab 128,000; bos='<|startoftext|>',
+      eos='<|im_end|>', pad='<|pad|>')
+    - Input format: model.system_one_batch([(state, {"q": {"type": "choice", "instructions": question,
+      "criteria": {"A": opt0, "B": opt1, ...}}}), ...])
+    - Option-key convention: uppercase letters A, B, C, ... in presentation order; output probabilities
+      from answers["q"]["probabilities"] are mapped back by position.
+    """
+
+    DEFAULT_MODEL = "LiquidAI/d1-2B"
+    DEFAULT_REVISION = "8d1a2371d74692795ed438fef5c425f2978c80f0"
+
+    def __init__(self, cfg, model=None):
+        os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+        import torch
+
+        torch.use_deterministic_algorithms(True)
+        self.model_id = cfg.get("model") or self.DEFAULT_MODEL
+        self.revision = cfg.get("revision") or self.DEFAULT_REVISION
+        if model is not None:
+            self.model = model
+            return
+
+        from transformers import AutoModel
+
+        device = cfg.get("device") or (
+            "cuda" if torch.cuda.is_available()
+            else "mps" if torch.backends.mps.is_available()
+            else "cpu"
+        )
+        dtype_name = cfg.get("dtype")
+        dtype = getattr(torch, dtype_name) if dtype_name else (
+            torch.float32 if device == "cpu" else torch.bfloat16
+        )
+        self.model = AutoModel.from_pretrained(
+            self.model_id, revision=self.revision, trust_remote_code=True, dtype=dtype
+        ).to(device)
+        self.model.eval()
+
+    def predict(self, requests):
+        from backends_systemone import build_body, parse_answer
+
+        if not requests:
+            return []
+        batch = [(req["item"], build_body(self.model_id, req)["questions"]) for req in requests]
+        outputs = list(self.model.system_one_batch(batch))
+        results = []
+        for req, payload in zip(requests, outputs):
+            probs, missing_mass, flagged, answer = parse_answer(payload, req["options"])
+            usage = (payload.get("usage") or {}) if isinstance(payload, dict) else {}
+            results.append({
+                "probs": probs,
+                "missing_mass": missing_mass,
+                "flagged": flagged,
+                "n_tokens": usage.get("input_tokens"),
+                "raw": {"answer": answer, "usage": usage, "revision": self.revision},
+            })
+        return results
 
 
 def _systemone(cfg):

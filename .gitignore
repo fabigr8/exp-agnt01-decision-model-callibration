@@ -224,3 +224,6 @@ CLAUDE.md
 configs/endpoints.yaml
 data/*
 !data/checksums.sha256
+
+# Run outputs (predictions, raw, pilot reports)
+results/

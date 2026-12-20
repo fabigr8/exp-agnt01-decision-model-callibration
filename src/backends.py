@@ -93,7 +93,12 @@ class D1Backend:
         import torch
 
         torch.use_deterministic_algorithms(True)
-        self.model_id = cfg.get("model") or self.DEFAULT_MODEL
+        configured_model = cfg.get("model")
+        self.model_id = (
+            self.DEFAULT_MODEL
+            if configured_model in (None, "", "d1", "d1-2b")
+            else configured_model
+        )
         self.revision = cfg.get("revision") or self.DEFAULT_REVISION
         if model is not None:
             self.model = model

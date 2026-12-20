@@ -37,7 +37,8 @@ class _FakeD1Model:
 
 
 def test_d1_backend_batch_invariance():
-    backend = D1Backend({}, model=_FakeD1Model())
+    backend = D1Backend({"model": "d1-2b"}, model=_FakeD1Model())
+    assert backend.model_id == D1Backend.DEFAULT_MODEL
     req1 = {"question": "Q1", "item": "alpha beta", "options": ["Yes", "No"]}
     req2 = {"question": "Q2", "item": "gamma delta epsilon", "options": ["Yes", "No"]}
 

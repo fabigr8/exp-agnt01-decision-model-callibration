@@ -1,6 +1,6 @@
 # Revision plan: fixing the pre-freeze review findings
 
-Status: v0.3, 2 Dec 2026. Steps 1 and 2 done (step 2: skeleton, tests passing, task A and task B splits reproducible; RAGTruth cleared by DPO and Legal, commit pinned 15 Nov 2026); next: step 3. Turns the review of `01`-`03` into concrete changes. Item numbers (1.1, 2.3, ...) refer to that review.
+Status: v0.3, 2 Dec 2026. Steps 1 to 3 done (step 2: skeleton, tests passing, task A and task B splits reproducible; RAGTruth cleared by DPO and Legal, commit pinned 15 Nov 2026); next: step 4. Turns the review of `01`-`03` into concrete changes. Item numbers (1.1, 2.3, ...) refer to that review.
 
 ## Decisions taken (13 Nov 2026)
 
